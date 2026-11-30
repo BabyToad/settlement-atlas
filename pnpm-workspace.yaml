@@ -1,0 +1,4 @@
+# Supply-chain settings: packages must be a week old before pnpm will install them,
+# and no dependency may run install/build scripts (none of ours need to).
+minimumReleaseAge: 10080
+onlyBuiltDependencies: []

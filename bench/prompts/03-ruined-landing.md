@@ -1,0 +1,1 @@
+Make a battle map of a ruined river landing for Roll20 at 5 ft squares, roughly 40 x 30 squares: a broken pier, the shell of a warehouse, a collapsed boathouse, reeds and overgrowth. The river should take up one side of the map.

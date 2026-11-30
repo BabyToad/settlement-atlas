@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark Gallery</title>
+<style>
+  :root { --bg: #f3ecdb; --card: #fbf7ec; --ink: #2f2517; --muted: #6b5c42; --rule: #d6c9a8; --accent: #a63b23; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1d1913; --card: #27211a; --ink: #ece2cc; --muted: #b3a382; --rule: #4a3f2f; --accent: #e0825f; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Georgia, 'Iowan Old Style', serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 2rem; margin: 0 0 .2rem; } h2 { margin: 2.5rem 0 .3rem; font-size: 1.35rem; }
+  p.lede, p.note { color: var(--muted); max-width: 70ch; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+  @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+  figure { margin: 0; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: 300px; object-fit: cover; cursor: zoom-in; background: #ddd; }
+  figcaption { padding: 10px 12px 12px; font-size: .92rem; }
+  figcaption b { display: block; } .score { color: var(--accent); font-weight: bold; }
+  .who { font-variant: small-caps; letter-spacing: .04em; color: var(--muted); }
+  dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
+  dialog::backdrop { background: rgba(10, 8, 5, .85); }
+  dialog img { max-width: 96vw; max-height: 92vh; display: block; }
+  dialog p { color: #eee; margin: 6px 0 0; font-size: .9rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Benchmark gallery</h1>
+  <p class="lede">Fresh headless agents got a clean clone of settlement-atlas and one request each, with nobody answering questions.
+    Claude Code ran Sonnet 5.5; Codex ran gpt-6.2-astra. Scores are out of 18 (see <a href="rubric.md">rubric.md</a>); full notes in <a href="RESULTS.md">RESULTS.md</a>.
+    Click a map to see it larger.</p>
+
+  <h2>Lake fishing village</h2>
+  <p class="note">About 200 people on a lake shore, with a temple. 25 m squares.</p>
+  <div class="pair">
+    <figure><img src="images/lake-village-claude.jpg" alt="Lake village by Claude Code"><figcaption><span class="who">Claude Code</span><b><span class="score">17</span> · shore lane, stilt houses, piers</b>Two rows of plots along the shore, temple up a lane.</figcaption></figure>
+    <figure><img src="images/lake-village-codex.jpg" alt="Lake village by Codex"><figcaption><span class="who">Codex</span><b><span class="score">18</span> · up the slope to the temple</b>Fish landing and net yard below, lanes forking up to a temple on the rise.</figcaption></figure>
+  </div>
+
+  <h2>Walled crossroads town</h2>
+  <p class="note">About 1,500 people, stone wall with gates, market where the roads meet. 20 m squares.</p>
+  <div class="pair">
+    <figure><img src="images/walled-town-claude.jpg" alt="Walled town by Claude Code"><figcaption><span class="who">Claude Code</span><b><span class="score">18</span> · wall hugs a dense town</b>Irregular wall, four gates, suburbs along every road.</figcaption></figure>
+    <figure><img src="images/walled-town-codex.jpg" alt="Walled town by Codex"><figcaption><span class="who">Codex</span><b><span class="score">17</span> · full, but round</b>Built up to the wall; ring streets make town and wall nearly circular.</figcaption></figure>
+  </div>
+
+  <h2>Ruined river landing, 5 ft squares</h2>
+  <p class="note">Broken pier, warehouse shell, collapsed boathouse, reeds. 40 × 30 squares.</p>
+  <div class="pair">
+    <figure><img src="images/ruined-landing-claude.jpg" alt="Ruined landing by Claude Code"><figcaption><span class="who">Claude Code</span><b><span class="score">18</span> · hand-drawn detail</b>Plank floors with holes, smashed boathouse with its boat, reeds along the bank.</figcaption></figure>
+    <figure><img src="images/ruined-landing-codex.jpg" alt="Ruined landing by Codex"><figcaption><span class="who">Codex</span><b><span class="score">18</span> · stone shell and broken pier</b>Warehouse walls in coursed stone, a gap in the pier, a cart left in the yard.</figcaption></figure>
+  </div>
+
+  <h2>Forest-clearing hamlet with a mill</h2>
+  <p class="note">A dozen households, a watermill on the stream, a palisade, forest on every side. 20 m squares.</p>
+  <div class="pair">
+    <figure><img src="images/forest-mill-claude.jpg" alt="Forest hamlet by Claude Code"><figcaption><span class="who">Claude Code</span><b><span class="score">17</span> · ragged clearing</b>Palisade wanders round the plots; the mill is small at this scale.</figcaption></figure>
+    <figure><img src="images/forest-mill-codex.jpg" alt="Forest hamlet by Codex"><figcaption><span class="who">Codex</span><b><span class="score">17</span> · mill on the brook</b>Ragged clearing; palisade a rounded rectangle; mill race and weir.</figcaption></figure>
+  </div>
+
+  <h2>Before and after the skill was fixed</h2>
+  <p class="note">The first version of the skill let agents draw walls as circles, clearings as ellipses and sparse battle maps. Claude Code, first version on the left, after the fix on the right.</p>
+  <div class="pair">
+    <figure><img src="images/walled-town-claude-v1.jpg" alt="Walled town, first version"><figcaption><b><span class="score">15</span> · circle wall, empty belt</b></figcaption></figure>
+    <figure><img src="images/walled-town-claude.jpg" alt="Walled town, after the fix"><figcaption><b><span class="score">18</span> · wall hugs the town</b></figcaption></figure>
+    <figure><img src="images/ruined-landing-claude-v1.jpg" alt="Ruined landing, first version"><figcaption><b><span class="score">16</span> · library pieces only</b></figcaption></figure>
+    <figure><img src="images/ruined-landing-claude.jpg" alt="Ruined landing, after the fix"><figcaption><b><span class="score">18</span> · custom detail</b></figcaption></figure>
+    <figure><img src="images/forest-mill-claude-v1.jpg" alt="Forest mill, first version"><figcaption><b><span class="score">16</span> · elliptical clearing</b></figcaption></figure>
+    <figure><img src="images/forest-mill-claude.jpg" alt="Forest mill, after the fix"><figcaption><b><span class="score">17</span> · ragged clearing</b></figcaption></figure>
+  </div>
+
+  <h2>Without the skill</h2>
+  <p class="note">The same repository with the skill removed. Most of the quality comes from the engine and its examples; this walled town scored 17, with a rounded-rectangle wall, after nine minutes and ten renders.</p>
+  <div class="pair">
+    <figure><img src="images/walled-town-claude-baseline.jpg" alt="Walled town without the skill"><figcaption><span class="who">Claude Code, no skill</span><b><span class="score">17</span> · rounded-rectangle wall</b></figcaption></figure>
+  </div>
+</main>
+<dialog id="lb"><img alt=""><p></p></dialog>
+<script>
+  const lb = document.getElementById('lb');
+  document.querySelectorAll('figure img').forEach((img) => img.addEventListener('click', () => {
+    lb.querySelector('img').src = img.src; lb.querySelector('img').alt = img.alt; lb.querySelector('p').textContent = img.alt; lb.showModal();
+  }));
+  lb.addEventListener('click', () => lb.close());
+</script>
+</body>
+</html>

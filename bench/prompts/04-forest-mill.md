@@ -1,0 +1,1 @@
+A hamlet in a forest clearing: maybe a dozen households, a watermill on the stream that runs through the clearing, and a wooden palisade around the houses. The forest should press in on every side. 20 m squares for Roll20.
