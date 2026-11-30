@@ -14,7 +14,7 @@
   },
   "scripts": {
     "atlas": "node bin/atlas.mjs",
-    "test": "node --test test/smoke.test.mjs test/cli.test.mjs"
+    "test": "node --test test/smoke.test.mjs test/cli.test.mjs test/extend.test.mjs test/review2.test.mjs test/review3.test.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",

@@ -46,7 +46,9 @@ function prepare(runId, condition) {
   const dir = path.join(BENCH, runId);
   removeInside(BENCH, dir);
   mkdirSync(BENCH, { recursive: true });
-  execFileSync('git', ['clone', '-q', '--no-hardlinks', ROOT, dir]);
+  // clone the branch this runner is on (a worktree's branch, not the repository's default)
+  const branch = execFileSync('git', ['-C', ROOT, 'rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).trim();
+  execFileSync('git', ['clone', '-q', '--no-hardlinks', '-b', branch, ROOT, dir]);
   // earlier runs' results must not be visible to this run
   const strip = ['bench/results', ...(condition === 'baseline' ? ['.agents', '.claude', 'AGENTS.md', 'CLAUDE.md'] : [])];
   for (const p of strip) removeInside(dir, path.join(dir, p));

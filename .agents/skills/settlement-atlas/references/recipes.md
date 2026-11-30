@@ -3,7 +3,7 @@
 Patterns for common requests. Each is a starting arrangement, not a finished map;
 render, look and adjust. Code is a sketch: adapt names to your world.
 
-Contents: shore or lakeside village · walled town · ruins · battle maps · region maps · several frames
+Contents: shore or lakeside village · walled town · dense towns and canal cities · modern towns · dark fantasy · ruins · battle maps · region maps · several frames
 
 ## Shore or lakeside village
 
@@ -106,3 +106,27 @@ Contents: shore or lakeside village · walled town · ruins · battle maps · re
 Keep geography and buildings in `world.mjs`; each frame script imports it, builds with
 the same seed (`buildTown(m, makeRng(SEED))`), and draws what suits its scale. Never copy
 coordinates into a frame: if two maps must agree, they must read the same world.
+
+## Dense towns and canal cities
+
+Use the block fabric, not roads with houses strung along them (`examples/gloamwater`):
+`streetGrid(area, { spacing: [50, 40], angle, warp: 0.2-0.4, merge: 0.2-0.35, canals: (i) => i % 3 === 1 })`,
+`drawStreets`, then `fillBlocks` with `terrace` or `old-town`. Turn single blocks into a market
+(`plaza` floor), a works (yard + sheds + `chimney` props), a church (`templeCompound` or your own
+generator) before filling the rest. Run canals on into the river; put a dock road and warehouses
+along the bank; `lamp` props along streets for a night look. A walled town: build the blocks first,
+then `enclosure(G.blocks.flat(), { pad: 9, hug: 0.25 })` → `townWall`, gates from `approaches(...)`
+with `lineCrossings` (`examples/harrowgate`). The warp and merge are what stop it being a grid or a circle.
+
+## Modern towns
+
+The same fabric with straight streets (`warp: 0.03`), wide main streets (12-16 m), `downtown` in
+the middle and `suburb` around it, a park block (`garden` floor + trees), `approaches` to the
+highways, the `survey` look (`examples/fairview`). For flat roofs set `flat: true` in a form.
+
+## Dark fantasy
+
+`--look grim` brings the grim symbol set (dead trees, conifers). For a blighted place, change the
+place itself: ruin a share of roofs (`tone: 'ruin'` draws broken walls), add rubble, a `gibbet`
+at the crossroads, a graveyard of `headstone` / `grave-mound`, a `ruined-tower`, a `pyre`, with
+`s: 2-3` on 25 m maps (`examples/thornhedge/hamlet.mjs --look grim --forms blighted`).

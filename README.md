@@ -71,6 +71,26 @@ A place is one **world module** (water, roads, terrain, buildings, in metres) an
 more **frame scripts** (a view at a scale). `examples/willow-ford/` has the town, the
 battle map and the valley above; `examples/thornhedge/` is a hedged hamlet.
 
+## Change it
+
+The engine is small and meant to be changed, by you or your agent. Paint, drawings, buildings
+and street patterns are separate layers, each extended by adding one file:
+
+```
+node bin/atlas.mjs add look desert          # colours, fonts, paper     -> lib/looks/desert.mjs
+node bin/atlas.mjs add symbols palms        # how things are drawn      -> lib/symbols/palms.mjs
+node bin/atlas.mjs add form courtyard       # what gets built on lots   -> lib/forms/courtyard.mjs
+node bin/atlas.mjs add generator longhouse  # a special building        -> lib/generators/longhouse.mjs
+node bin/atlas.mjs add fabric radial        # a street pattern          -> lib/fabric/radial.mjs
+pnpm test                                   # every look, symbol set, form and starter still renders
+```
+
+Shipped extensions to learn from: looks `grim`, `soot`, `survey`, `kambara` (derived from a
+Hiroshige print with `atlas palette`), the `grim` symbol set (dead trees, ruins, gibbets), the
+block fabric with `terrace`, `old-town`, `suburb` and `downtown` forms, and examples for a canal
+district (`gloamwater`), a walled old town (`harrowgate`) and a modern grid town (`fairview`).
+How they were added: `.agents/skills/settlement-atlas/references/architecture.md`.
+
 ## How it was built and benchmarked
 
 The engine began as a private pipeline for one campaign's maps and was rebuilt here to be

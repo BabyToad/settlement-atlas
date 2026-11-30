@@ -1,12 +1,15 @@
 // ============================================================================
 // The main map of this place: a frame onto world.mjs.
 //   node maps/__NAME__/map.mjs --draft      (fast: preview, contact sheet, audit)
+//   node maps/__NAME__/map.mjs --draft --look grim   (any look in lib/looks/)
 //   node maps/__NAME__/map.mjs              (also full JPG + Roll20 .uvtt)
 // Then look at out/__NAME__/__NAME__-sheet.png and read the WARN lines.
 // ============================================================================
-import { makeRng, newMap, finishMap, landscapePng, grassTufts } from '../../lib/index.mjs';
+import { makeRng, newMap, finishMap, landscapePng, grassTufts, useLook, lookArg } from '../../lib/index.mjs';
 import { STREAM, STREAM_HW, ROAD_LIST, SITES, height, cover, build, plantTrees, dWater } from './world.mjs';
 
+// the look first: ground colours are read while the terrain renders.  --look <name> (lib/looks/)
+await useLook(lookArg());
 const TITLE = __TITLE_JSON__;                      // the place's name, as shown on the map
 const FRAME = { x: 0, y: 0, w: 700, h: 600 };     // metres; whole multiples of the square
 const rng = makeRng(1);                            // change the seed for a different arrangement

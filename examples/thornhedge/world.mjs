@@ -6,7 +6,7 @@
 // area, gates found where roads cross it, a pond, a shrine and a headman's house.
 // ============================================================================
 import { norm, orientedRect, polyObb, buildRoads, makeNoise, polylineDistance, mix, meanderLine, sampleSplineCentripetal,
-  lake, makeSpace, streetFrontage, enclosure, lineCrossings, hedgeWall, templeCompound, gardenMansion, bambooThicket, scatterTrees } from '../../lib/index.mjs';
+  ground, lake, makeSpace, streetFrontage, enclosure, lineCrossings, hedgeWall, templeCompound, gardenMansion, bambooThicket, scatterTrees } from '../../lib/index.mjs';
 
 export const CROSS = [300, 330];
 export const ROADS = buildRoads([
@@ -34,8 +34,9 @@ export const RESERVED = {
 
 export function height(x, y) { return nz.fbm(x / 500, y / 500) * 10 - 4 * Math.exp(-((dStream(x, y) / 80) ** 2)); }
 export function cover(x, y, h) {
-  const base = mix([214, 212, 166], [200, 206, 150], nz.fbm(x / 160 + 3, y / 160));
-  return dWater(x, y) < 25 ? mix([186, 200, 146], base, dWater(x, y) / 25) : mix(base, [224, 212, 164], Math.max(0, Math.min(1, (h - 3) / 6)));
+  // ground types, painted by the current look (lib/look.mjs)
+  const base = mix(ground('meadow'), ground('lush'), nz.fbm(x / 160 + 3, y / 160));
+  return dWater(x, y) < 25 ? mix(ground('wet'), base, dWater(x, y) / 25) : mix(base, ground('dry'), Math.max(0, Math.min(1, (h - 3) / 6)));
 }
 
 export function buildHamlet(m, rng) {

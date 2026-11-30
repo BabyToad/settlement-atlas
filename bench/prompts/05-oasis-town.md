@@ -1,0 +1,1 @@
+Make a map of a desert caravan town at an oasis: flat-roofed mud-brick houses packed around courtyards, a walled caravanserai, date-palm groves around the spring and irrigation channels, a sun-baked look. Around 800 people. 20 m squares for Roll20.

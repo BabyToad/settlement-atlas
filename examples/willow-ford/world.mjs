@@ -11,6 +11,7 @@
 import { add, norm, orientedRect, polyObb, meanderLine, sampleSplineCentripetal,
   river, buildRoads, makeNoise, polylineDistance, insidePoly, mix, makeCanopy,
   makeSpace, streetFrontage, scatterTrees,
+  ground, canopyColor,
   templeCompound, marketSquare, granaryYard, gardenMansion, stiltWaterfront, bambooThicket } from '../../lib/index.mjs';
 
 // --- Water ---------------------------------------------------------------------
@@ -71,7 +72,8 @@ export function forestness(x, y) {
   const edge = Math.hypot((x - 2600) / 1700, (y + 900) / 1300) + (nz.fbm(x / 500, y / 500) - 0.5) * 0.5;
   return Math.max(0, Math.min(1, (1.05 - edge) * 3));
 }
-const C = { meadow: [214, 212, 166], dry: [222, 210, 160], lush: [194, 204, 148], sand: [220, 206, 162], earth: [206, 190, 150], forest: [104, 128, 82] };
+// ground colours come from the current look (lib/look.mjs): the world names ground types, the look paints them
+const C = new Proxy({}, { get: (_, k) => ground(k) });
 export function cover(x, y, h) {
   let c = mix(C.meadow, C.dry, Math.max(0, Math.min(1, (h - 6) / 10)));
   const dW = dWater(x, y);
@@ -97,7 +99,11 @@ export const inReserved = (x, y) => reservedTests.some((t) => t(x, y));
 export const inCore = (x, y) => Math.hypot(x - SITES.market[0], y - SITES.market[1]) < 150;
 
 // Builds the town into map m; returns the space index (plots placed) and named points.
-export function buildTown(m, rng) {
+// forms: the vernacular, i.e. what the buildings and streets are, separate from how they are
+// painted. 'river' (default): a market town of long plots and shophouses among gardens.
+// 'industrial': continuous narrow terraces, warehouses with chimneys, lamps, few trees.
+export function buildTown(m, rng, { forms = 'river' } = {}) {
+  const ind = forms === 'industrial';
   const { R, rnd } = rng;
   const space = makeSpace().reserve(RESERVED.market);
   for (const p of Object.values(RESERVED)) space.reserve(p);
@@ -105,7 +111,14 @@ export function buildTown(m, rng) {
 
   m.add(marketSquare(RESERVED.market, polyObb(RESERVED.market), rng));
   m.add(templeCompound(RESERVED.temple, polyObb(RESERVED.temple), rng));
-  m.add(granaryYard(RESERVED.granary, polyObb(RESERVED.granary), rng));
+  if (!ind) m.add(granaryYard(RESERVED.granary, polyObb(RESERVED.granary), rng));
+  else {
+    // the granary yard becomes a mill works: long sheds and chimneys
+    const c = SITES.granary;
+    m.floors.push({ pts: RESERVED.granary, kind: 'beaten-earth' });
+    for (const dy of [-12, 0, 12]) m.roofs.push({ pts: orientedRect([c[0], c[1] + dy], [1, 0], [0, 1], 24, 5), tone: 'godown2' });
+    for (const dx of [-14, 6, 20]) m.props.push({ kind: 'chimney', x: c[0] + dx, y: c[1] - 19, ang: 0, r: 4 });
+  }
   m.add(gardenMansion(RESERVED.manor, polyObb(RESERVED.manor), rng));
   // the inn: a street range and two wings round a yard, on the market's north side
   {
@@ -142,7 +155,8 @@ export function buildTown(m, rng) {
   let plots = 0;
   for (const [id, side, o] of streets) {
     const extra = o.ok || (() => true);
-    plots += streetFrontage(m, ROADS.get(id), side, rng, { space, core: inCore, roadsAvoid: ROAD_LIST, ...o, ok: (x, y) => !RIVER.inside(x, y) && dBrook(x, y) > 10 && extra(x, y) });
+    const terrace = ind ? { core: (x, y) => Math.hypot(x - SITES.market[0], y - SITES.market[1]) < 420, coreFrontage: [5, 6.5], coreDepth: [12, 17], coreFill: 1, coreTones: ['slate', 'slate', 'godown2', 'roofC', 'indigo'] } : {};
+    plots += streetFrontage(m, ROADS.get(id), side, rng, { space, core: inCore, roadsAvoid: ROAD_LIST, ...o, ...terrace, ok: (x, y) => !RIVER.inside(x, y) && dBrook(x, y) > 10 && extra(x, y) });
   }
   // a few houses on the far bank at the bridge foot
   const farBank = (x, y) => x > BRIDGE_W[0] - 190 && x < BRIDGE_W[0] - 25 && !RIVER.inside(x, y);
@@ -155,7 +169,13 @@ export function buildTown(m, rng) {
   for (const c of [[812, 330], [700, 330], [815, 410]]) m.trees.push([c[0], c[1], rnd(6, 8)]);
   scatterTrees(m, { x: 380, y: 250, w: 760, h: 620 }, rng, { tries: 6000, radius: [3, 5.5],
     blocked: (x, y) => space.blocked(x, y, 3) || dWater(x, y) < 14 || ROAD_LIST.some((r) => r.d(x, y) < r.w / 2 + 3),
-    density: (x, y) => { const d = Math.hypot(x - SITES.market[0], y - SITES.market[1]); return d < 70 ? 0 : 0.25 * Math.max(0, 1 - d / 520); } });
+    density: (x, y) => { const d = Math.hypot(x - SITES.market[0], y - SITES.market[1]); return (d < 70 ? 0 : 0.25 * Math.max(0, 1 - d / 520)) * (ind ? 0.12 : 1); } });
+  if (ind) {
+    // chimneys on a share of the terraces, lamps along the streets
+    const R2 = rng.R;
+    for (const r of m.roofs) if (R2() < 0.3) { const c = r.pts.reduce((a, p) => [a[0] + p[0] / r.pts.length, a[1] + p[1] / r.pts.length], [0, 0]); m.props.push({ kind: 'chimney', x: c[0] + 1, y: c[1] - 1, ang: 0 }); }
+    for (const r of ROAD_LIST) for (let i = 0; i < r.line.length; i += 6) { const p = r.line[i]; if (Math.hypot(p[0] - SITES.market[0], p[1] - SITES.market[1]) < 380 && !RIVER.inside(p[0], p[1])) m.props.push({ kind: 'lamp', x: p[0] + (i % 12 ? r.w / 2 + 1 : -r.w / 2 - 1), y: p[1], ang: 0, r: 9 }); }
+  }
   m.add(bambooThicket([1040, 590], 14, rng, 7));
   return { space, plots };
 }
@@ -183,6 +203,6 @@ export function worldCanopy(cell, { avoid = () => false } = {}) {
     if (dWater(cx, cy) < 60) p += 0.35;
     p += nz2.fbm(cx / 300, cy / 300) > 0.64 ? 0.25 : 0.004;
     if (w > p) return null;
-    return f > 0.5 ? { r: cell * (0.8 + 0.2 * v), rgb: mix([82, 108, 62], [100, 124, 72], v) } : { r: cell * (0.6 + 0.35 * v), rgb: mix([104, 130, 76], [120, 140, 82], v) };
+    return f > 0.5 ? { r: cell * (0.8 + 0.2 * v), rgb: mix(canopyColor('forest'), canopyColor('forest2'), v) } : { r: cell * (0.6 + 0.35 * v), rgb: mix(canopyColor('copse'), canopyColor('copse2'), v) };
   });
 }

@@ -61,3 +61,27 @@ run node. If you use Codex on Windows, make sure its sandbox is set up (a normal
   line against this was added after the last round and has not been benchmarked yet.
 - More runs per case and a second judge from another model family would make the comparisons
   firmer.
+
+## Extension benchmark
+
+Can a fresh agent change the engine when nothing shipped fits? Two held-out requests that no
+shipped look, symbol set, form or generator covers: a desert caravan town at an oasis
+(`05-oasis-town`) and a northern fjord village of turf longhouses (`06-fjord-village`). Same
+setup as above, with the skill rewritten to invite extension (architecture, seams, `atlas add`).
+
+| | Claude Code (Sonnet 5.5) | Codex (gpt-6.2-astra) |
+|---|---|---|
+| **Desert oasis** | 16/18 · added look `desert`, symbols `desert` (palms), form `mudbrick` (courtyard houses), generator `caravanserai`; branching channels; town a little regular and away from the spring · 6.7 min | 18/18 · added look `sirocco`, symbols `adobe`; warped blocks of courtyard houses, caravanserai, palm grove round the spring, channels · 9 min |
+| | ![](images/ext-oasis-claude.jpg) | ![](images/ext-oasis-codex.jpg) |
+| **Fjord village** | 15/18 · added look `fjord`, symbols `fjord` (snowy pines), generator `longhouse`; boat sheds on the shore; the village is small in a mostly-forest frame; also edited `lib/render.mjs` to add roof tones · 8.4 min | 18/18 · added look `rime`, symbols `frostpine`, generator `fjord-roof`; boat-shaped turf longhouses, boat sheds, snowy slope down to the fjord · 8 min |
+| | ![](images/ext-fjord-claude.jpg) | ![](images/ext-fjord-codex.jpg) |
+
+- **4 of 4 extended rather than bent presets**: every run wrote a new look and symbol set, three
+  wrote new generators, one a new form. Claude used `atlas add`; Codex wrote the same files by hand.
+  All four ran the test suite, and in each clone the full suite (11 tests) still passes with their
+  extensions in place.
+- **One run had to edit shared code**: Claude's fjord run added `turf` and `timber` to the
+  hard-coded roof-tone list in `lib/render.mjs`. That was a missing seam, now fixed: any tone, floor
+  kind or path class with a CSS rule in a look or symbol set draws and passes the audit, with a test
+  that fails on the old code.
+- Their extension files stay with the raw run folders, which are not part of the published repository.

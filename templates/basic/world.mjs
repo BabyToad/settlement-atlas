@@ -5,7 +5,7 @@
 // Order: water -> sites -> roads -> terrain -> reserved areas -> builder -> land use.
 // Replace this starter (a small crossroads hamlet by a stream) with your place.
 // ============================================================================
-import { norm, orientedRect, polyObb, meanderLine, sampleSplineCentripetal, buildRoads, makeNoise, polylineDistance, mix,
+import { norm, orientedRect, polyObb, meanderLine, sampleSplineCentripetal, buildRoads, makeNoise, polylineDistance, mix, ground,
   makeSpace, streetFrontage, scatterTrees, templeCompound } from '../../lib/index.mjs';
 
 // --- Water: a stream (half width 2.5 m) ---------------------------------------------
@@ -27,9 +27,10 @@ for (const r of ROAD_LIST) r.d = polylineDistance(r.line);
 // --- Terrain: height in metres, ground colour per point --------------------------------------
 const nz = makeNoise(1234);
 export function height(x, y) { return nz.fbm(x / 400, y / 400) * 8 - 3 * Math.exp(-((dStream(x, y) / 60) ** 2)); }
+// ground types are painted by the current look (lib/looks/*.mjs): name them, don't hard-code RGB
 export function cover(x, y, h) {
-  const c = mix([214, 212, 166], [222, 210, 160], Math.max(0, Math.min(1, h / 6)));
-  return dWater(x, y) < 20 ? mix([190, 202, 148], c, dWater(x, y) / 20) : c;
+  const c = mix(ground('meadow'), ground('dry'), Math.max(0, Math.min(1, h / 6)));
+  return dWater(x, y) < 20 ? mix(ground('lush'), c, dWater(x, y) / 20) : c;
 }
 
 // --- Reserved areas and the builder ----------------------------------------------------------

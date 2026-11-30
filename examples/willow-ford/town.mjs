@@ -4,7 +4,12 @@
 // 1.2 x 1.0 km, 20 m squares (60 x 50), north up. A frame script only decides what
 // this view shows and how: frame, ground raster, which layers, labels, legend, pins.
 // ============================================================================
-import { makeRng, newMap, finishMap, landscapePng, contours, drawRiver, farmFields, grassTufts, scatterTrees } from '../../lib/index.mjs';
+import { makeRng, newMap, finishMap, landscapePng, contours, drawRiver, farmFields, grassTufts, scatterTrees, useLook, lookArg } from '../../lib/index.mjs';
+
+// paint first: ground colours are sampled while the terrain raster is made.  --look grim|soot|survey
+const LOOK = await useLook(lookArg());
+// forms: what is built (river market town, or --forms industrial terraces); see buildTown
+const FORMS = process.argv.includes('--forms') ? process.argv[process.argv.indexOf('--forms') + 1] : 'river';
 import { RIVER, BROOK, BROOK_HW, MILL, ROADS, ROAD_LIST, SITES, BRIDGE_E, BRIDGE_W, BRIDGE_Y, height, cover, buildTown, farmable, dWater, inReserved } from './world.mjs';
 
 const FRAME = { x: 0, y: 0, w: 1200, h: 1000 };
@@ -21,7 +26,7 @@ m.ground.push(`<path class="contour" d="${c.minor}" style="stroke-width:.8"/>`);
 // water, then the town (which needs the water registered), then roads and the bridge
 drawRiver(m, RIVER, rng, { flowSkip: [{ at: [262, BRIDGE_Y], r: 40 }] });
 m.addWater(BROOK, BROOK_HW, { marsh: 6 });
-const T = buildTown(m, rng);
+const T = buildTown(m, rng, { forms: FORMS });
 for (const r of ROAD_LIST) m.addRoad(r.line, r.w);
 m.addBridge([BRIDGE_W[0] - 14, BRIDGE_Y + 1], [BRIDGE_E[0] + 14, BRIDGE_Y], 9, true);
 m.addBridge([MILL[0], MILL[1] - 9], [MILL[0], MILL[1] + 9], 4);
@@ -29,12 +34,12 @@ m.addBridge([MILL[0], MILL[1] - 9], [MILL[0], MILL[1] + 9], 4);
 // fields outside town, clear of plots and roads; grass and field-edge trees
 const nearPlot = (x, y) => T.space.blocked(x, y, 6);
 const roadNear = (x, y, pad) => ROAD_LIST.some((r) => r.d(x, y) < r.w / 2 + pad);
-farmFields(m, FRAME, rng, { where: (x, y) => farmable(x, y) && !nearPlot(x, y) && !roadNear(x, y, 4), block: [110, 80], strip: [12, 22] });
+if (FORMS !== 'industrial') farmFields(m, FRAME, rng, { where: (x, y) => farmable(x, y) && !nearPlot(x, y) && !roadNear(x, y, 4), block: [110, 80], strip: [12, 22] });
 m.overlay.push('<style>.field-ditch{stroke-width:1.2}</style>');
 m.add(grassTufts(FRAME, rng, { count: 9000, size: 2.4, mask: (x, y) => dWater(x, y) < 2 || (!farmable(x, y) && R() < 0.5) }));
 scatterTrees(m, FRAME, rng, { tries: 2600, radius: [3, 6.5],
   blocked: (x, y) => dWater(x, y) < 3 || inReserved(x, y) || nearPlot(x, y) || roadNear(x, y, 3),
-  density: (x, y) => 0.012 + (dWater(x, y) < 30 ? 0.14 : 0) });
+  density: (x, y) => (0.012 + (dWater(x, y) < 30 ? 0.14 : 0)) * (FORMS === 'industrial' ? 0.3 : 1) });
 
 // labels: sizes in metres; a 1.2 km frame reads well at 12-18, the town name bigger
 const L = (t, x, y, o = {}) => m.addLabel(t, x, y, { size: 15, ...o });
@@ -53,7 +58,7 @@ L('to the hill road', 1190, 590, { size: 12, anchor: 'end' });
 L('north road', 520, 18, { size: 12 });
 
 await finishMap(m, {
-  name: 'willow-ford-town', frame: FRAME, square: 20, title: 'Willow Ford', subtitle: 'a river town',
+  name: ['willow-ford-town', LOOK.name !== 'atlas' && LOOK.name, FORMS !== 'river' && FORMS].filter(Boolean).join('-'), frame: FRAME, square: 20, title: 'Willow Ford', subtitle: 'a river town',
   legend: [
     { label: 'fields', swatch: '<rect width="24" height="10" class="floor-paddy"/>' },
     { label: 'contour (2 m)', swatch: '<path d="M0 5H24" class="contour"/>' },

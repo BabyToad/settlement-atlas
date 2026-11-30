@@ -27,6 +27,9 @@ rings mark audit issues. Then go down this list. Fix causes in the world module.
 - **Nothing is a circle or ellipse.** Walls, hedges, clearings, woods and field areas
   have irregular, grown outlines. Look at the overview for any shape a compass could draw.
 - **Walls hug what they protect**, with houses up to them; no empty belt inside.
+- **The right kind of place.** If the map reads as a village where the user asked for a city, or
+  as a rice town where they asked for a desert, more paint will not fix it: change the fabric,
+  forms, generators or symbols (SKILL.md section 3).
 - **The land shapes the place.** Settlement on dry ground above water, fields on the
   flat, woods on the rough; temple on a rise; quays on the water side. Nothing follows the
   frame edge or a perfect circle. Walls and hedges wander.

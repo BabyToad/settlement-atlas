@@ -1,0 +1,1 @@
+Make a map of a northern fjord village: a few long turf-roofed longhouses (boat-shaped halls, 25-35 m long), boat sheds pulled up on the shore, a small jetty, steep wooded slopes of pine coming down to the water, and a cold, wintry look. Maybe 60 people. 25 m squares for Roll20.
